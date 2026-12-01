@@ -53,11 +53,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 나레이션은 CPU 로 만들어 30분 넘게 걸립니다. 대본과 만드는 스크립트가 그대로면 저장소에 넣어 둔 나레이션
+      # (source/녹화/홍보_나레이션 · 열쇠.txt)을 그대로 쓰고 건너뜁니다 — 화면만 고칠 때 다시 만들 까닭이 없습니다.
+      - name: 대본이 그대로인지
+        id: key
+        run: |
+          K=$(cat build/홍보영상_대본.json build/make_promo_narration.py | sha256sum | cut -c1-16)
+          echo "k=$K" >> "$GITHUB_OUTPUT"
+          if [ "$(cat source/녹화/홍보_나레이션/열쇠.txt 2>/dev/null)" = "$K" ]; then
+            echo "대본이 그대로입니다($K) — 저장소의 나레이션을 씁니다"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          else echo "새로 만듭니다($K)"; echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/setup-python@v5
+        if: steps.key.outputs.skip != '1'
         with:
           python-version: "3.12"
 
       - name: 음성 모델 · 받아쓰기 모델 설치
+        if: steps.key.outputs.skip != '1'
         run: |
           python -m pip install --upgrade pip wheel
           # CPU 판 torch 를 먼저 — 그냥 두면 GPU 판(수 GB)을 받습니다
@@ -67,15 +80,17 @@ jobs:
           nproc; free -g
 
       - name: 대본을 음성으로
+        if: steps.key.outputs.skip != '1'
         env:
           NARR_TRIES: "2"
           PYTHONUNBUFFERED: "1"   # 줄마다 걸린 시각이 기록에 바로 찍히게
         run: |
           set -o pipefail
-          python build/make_promo_narration.py 둘다 2>&1 | tee .narr-홍보기록.txt
+          python build/make_promo_narration.py 만들기 2>&1 | tee .narr-홍보기록.txt
+          echo "${{ steps.key.outputs.k }}" > .narr/홍보/열쇠.txt
 
       - name: 음성 넘기기
-        if: always()
+        if: always() && steps.key.outputs.skip != '1'
         uses: actions/upload-artifact@v4
         with:
           name: 홍보나레이션
@@ -104,6 +119,7 @@ jobs:
 
       - name: 나레이션 받기
         if: steps.has.outputs.ok == '1'
+        continue-on-error: true      # 대본이 그대로라 만들지 않았으면 없음 — 저장소의 나레이션을 씀
         uses: actions/download-artifact@v4
         with:
           name: 홍보나레이션
@@ -116,7 +132,7 @@ jobs:
           git worktree add --detach .narr/배포판 FETCH_HEAD
           grep -q rk-emg-tel .narr/배포판/res/app.js && echo "방제 화면 상황실 줄 있음"
           grep -q "초동대응 현장 지원 서비스" .narr/배포판/index.html && echo "최종본 첫 화면 확인"
-          ls .narr/홍보/길이.json && ls .narr/홍보/*.wav | wc -l
+          ls .narr/홍보/길이.json 2>/dev/null && ls .narr/홍보/*.wav | wc -l || ls source/녹화/홍보_나레이션/
 
       - name: 배경지도 타일이 받아지는지 확인
         if: steps.has.outputs.ok == '1'

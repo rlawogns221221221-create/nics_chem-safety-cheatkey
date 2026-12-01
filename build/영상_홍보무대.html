@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홍보영상 무대</title>
+<!--
+  홍보영상(2분 · 지자체 공무원용)의 한 장면 한 장면을 그리는 무대입니다(build/make_promo_video.mjs 의 `엮기` 가 엶).
+  · 차림은 결선 영상 3판과 같게 — 검정 바탕 · 주황 이름표 · 금색 끝 자막 · 왼쪽 위 가상 사고 카드 · 돋보기.
+  · 시계는 없습니다 — 나레이션이 이끄는 영상이라 「○배 빠르게」 가 자꾸 바뀌면 산만합니다. 오른쪽에는 대신
+    **도구 넷의 진행 표시**를 둡니다(지금 몇 번째 도구인지 · 지난 도구는 ✓).
+  · 끝 앞에 **도구끼리 이어지는 그림**(연결)을 그립니다 — 사용자 — "각 도구별로 연결이 되잖아 … 그런 부분이 있다고
+    설명만 해 주고". 화면에서 이어 가기 단추를 누르지 않고, 그림과 나레이션으로만 알립니다.
+  · 무엇을 그릴지는 만드는 스크립트가 시각마다 계산해 넘깁니다(`장면(상태)`). 여기는 받은 대로 그리기만 합니다.
+-->
+<style>
+@font-face { font-family: 'PGOV'; src: url('../assets/fonts/PretendardGOV-Regular.subset.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'PGOV'; src: url('../assets/fonts/PretendardGOV-Bold.subset.woff2') format('woff2'); font-weight: 700; }
+:root { --or: #E7A23D; --gold: #FFC20E; --gray: #A9AFBA; --red: #E0322A; --ok: #6FCF8E; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07080A; }
+body { font-family: 'PGOV', sans-serif; color: #fff; word-break: keep-all; }
+.abs { position: absolute; }
+#bg { left: 0; top: 0; width: 1920px; height: 1080px; background: radial-gradient(ellipse 1400px 1000px at 62% 50%, #151A25 0%, #07080A 70%); }
+/* 첫 장면 뒤 — 산업단지 야경(진입 화면 머리띠 사진). 천천히 다가가며 어둡게 깔리고, 서비스가 열리면 물러남 */
+#hero { left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; opacity: 0; }
+#hero img { width: 1920px; height: 1080px; object-fit: cover; display: block; transform-origin: 60% 45%; }
+#hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 1000px 700px at 50% 50%, rgba(7,8,10,.55) 0%, rgba(7,8,10,.88) 100%); }
+#alarm { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0;
+  background: radial-gradient(ellipse 1100px 800px at 50% 52%, rgba(224,50,42,.34) 0%, rgba(224,50,42,0) 70%); }
+
+/* 가상 사고 카드 — 처음엔 가운데 크게, 서비스가 열리면 왼쪽 위로 작게 */
+#acc { left: 0; top: 0; padding: var(--pv) var(--ph) calc(var(--pv) + 4px) var(--ph); border-radius: 20px;
+  background: rgba(224,50,42,.12); border: 3px solid rgba(224,50,42,.55); border-left: 14px solid var(--red);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45); white-space: nowrap;
+  --tf: 40px; --hf: 124px; --lf: 62px; --pv: 34px; --ph: 48px; --dot: 58px; --gap: 22px; }
+#acc .tag { display: inline-block; font-size: var(--tf); font-weight: 700; color: #fff; background: var(--red);
+  border-radius: 10px; padding: .2em .55em; letter-spacing: -.5px; }
+#acc .h { display: flex; align-items: center; gap: .26em; font-size: var(--hf); font-weight: 700; margin-top: var(--gap); letter-spacing: -.03em; line-height: 1.1; }
+#acc .dot { position: relative; width: var(--dot); height: var(--dot); flex: none; }
+#acc .dot i { position: absolute; inset: 0; border-radius: 50%; background: var(--red); }
+#acc .dot u { position: absolute; inset: 0; border-radius: 50%; border: 5px solid var(--red); box-sizing: border-box; opacity: 0; text-decoration: none; }
+#acc .ln { font-size: var(--lf); font-weight: 700; color: #ECEFF4; margin-top: calc(var(--gap) * .6); letter-spacing: -.02em; line-height: 1.25; }
+#acc .ln b { color: #FF8A80; }
+
+/* 왼쪽 — 이름표 · 자막 · 덧글 */
+#lbl { left: 120px; top: 318px; font-size: 34px; font-weight: 700; color: var(--or); letter-spacing: 1px; }
+#cap { left: 120px; top: 366px; width: 900px; font-size: 84px; font-weight: 700; line-height: 1.2; letter-spacing: -2px; white-space: pre-line; }
+#cap.end { color: var(--gold); font-size: 78px; width: 960px; }
+#cap.one { font-size: 64px; letter-spacing: -1.5px; }
+#svc { left: 120px; top: 440px; font-size: 46px; font-weight: 700; color: #fff; letter-spacing: -1px; opacity: 0; }
+#sub { left: 120px; top: 600px; font-size: 36px; font-weight: 700; color: #111; background: var(--or); border-radius: 12px; padding: 10px 22px; }
+
+/* QR — 접속 장면과 마무리 */
+#qr { left: 120px; top: 640px; width: 300px; height: 300px; background: #fff; border-radius: 22px; padding: 18px; box-sizing: border-box; overflow: hidden; }
+#qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#url { left: 460px; top: 760px; font-size: 40px; font-weight: 700; color: #fff; }
+#url small { display: block; font-size: 28px; font-weight: 400; color: var(--gray); margin-top: 10px; }
+#vir { left: 120px; top: 1022px; font-size: 22px; color: #8A909A; }
+
+/* 휴대전화 */
+#phone { left: 1090px; top: 44px; width: 470px; height: 964px; border: 14px solid #23262D; border-radius: 60px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 2px #3A3E47, 0 30px 90px rgba(0,0,0,.7), 0 0 120px rgba(231,162,61,.16); }
+#scr { position: absolute; left: 0; top: 0; width: 470px; height: 964px; display: block; }
+#taps { position: absolute; left: 0; top: 0; width: 470px; height: 964px; pointer-events: none; }
+#mark { position: absolute; border: 3px solid var(--or); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,.2); opacity: 0; pointer-events: none; }
+.tap { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 4px solid var(--or); box-sizing: border-box; background: rgba(231,162,61,.35); }
+#back { left: 1110px; top: 930px; font-size: 26px; font-weight: 700; color: #111; background: #fff; border-radius: 999px; padding: 8px 22px; box-shadow: 0 6px 20px rgba(0,0,0,.4); opacity: 0; }
+
+/* 돋보기 */
+#lens { left: 120px; top: 700px; overflow: hidden; border-radius: 16px; background: #fff; border: 4px solid var(--or);
+  box-shadow: 0 20px 60px rgba(0,0,0,.6); opacity: 0; }
+#lens img { position: absolute; left: 0; top: 0; }
+#ltap { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 5px solid var(--or);
+  box-sizing: border-box; background: rgba(231,162,61,.35); opacity: 0; }
+
+/* 오른쪽 — 도구 넷의 진행 표시 */
+#rail { left: 1636px; top: 190px; width: 250px; }
+#rail .it { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 64px; opacity: .38; transition: none; }
+#rail .it .n { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid #5A606B; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #C9CDD4; }
+#rail .it .t { font-size: 27px; font-weight: 700; line-height: 1.22; color: #D5D9E0; padding-top: 6px; letter-spacing: -.5px; }
+#rail .it.on { opacity: 1; }
+#rail .it.on .n { background: var(--or); border-color: var(--or); color: #111; }
+#rail .it.on .t { color: #fff; }
+#rail .it.done { opacity: .72; }
+#rail .it.done .n { border-color: var(--ok); color: var(--ok); }
+#rail .line { position: absolute; left: 26px; width: 3px; background: #2E333C; }
+
+/* 도구끼리 이어지는 그림 */
+#link { left: 0; top: 0; width: 1920px; height: 1000px; opacity: 0; }
+#link h2 { position: absolute; left: 0; width: 1920px; top: 92px; margin: 0; text-align: center; font-size: 76px; font-weight: 700; color: var(--gold); letter-spacing: -2px; }
+#link .cd { position: absolute; top: 330px; width: 360px; }
+#link .cd .ph { width: 360px; height: 202px; border-radius: 16px; overflow: hidden; border: 3px solid #3A3E47; box-sizing: border-box; background: #222; }
+#link .cd .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#link .cd .nm { margin-top: 16px; display: flex; align-items: baseline; gap: 12px; font-size: 33px; font-weight: 700; letter-spacing: -1px; white-space: nowrap; }
+#link .cd .nm b { color: var(--or); font-size: 30px; }
+#link svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1000px; overflow: visible; }
+#link .bub { position: absolute; transform: translate(-50%, -50%); font-size: 28px; font-weight: 700; color: #111; background: var(--or);
+  border-radius: 999px; padding: 8px 20px; white-space: nowrap; }
+#link .btn1 { position: absolute; left: 960px; top: 930px; transform: translate(-50%, -50%); font-size: 34px; font-weight: 700; color: #fff;
+  border: 3px solid var(--gold); border-radius: 999px; padding: 12px 34px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="bg" class="abs"></div>
+<div id="hero" class="abs"><img id="heroi" alt=""></div>
+<div id="alarm" class="abs"></div>
+<div id="lbl" class="abs"></div>
+<div id="cap" class="abs"></div>
+<div id="sub" class="abs"></div>
+<div id="svc" class="abs">화학사고 초동대응 현장 지원 서비스</div>
+<div id="qr" class="abs"><img id="qri" alt=""></div>
+<div id="url" class="abs">chem-safety-kr.pages.dev<small>화학사고 초동대응 현장 지원 서비스</small></div>
+<div id="vir" class="abs">시연을 위한 가상 상황입니다 · 업체명과 업체 전화번호는 가렸습니다 · 화면 일부는 빠르게 돌렸습니다</div>
+<div id="phone" class="abs"><img id="scr" alt=""><div id="taps"></div><div id="mark"></div></div>
+<div id="lens" class="abs"><img id="lensi" alt=""><div id="ltap"></div></div>
+<div id="back" class="abs">← 처음 화면으로</div>
+<div id="rail" class="abs">
+  <div class="it"><div class="n">01</div><div class="t">현장<br>안전거리 확인</div></div>
+  <div class="it"><div class="n">02</div><div class="t">주민<br>대피장소 찾기</div></div>
+  <div class="it"><div class="n">03</div><div class="t">주민대피<br>문자생성기</div></div>
+  <div class="it"><div class="n">04</div><div class="t">방제<br>물품·장비 찾기</div></div>
+</div>
+<div id="link" class="abs">
+  <h2>따로 써도, 이어서 써도</h2>
+  <div class="cd" style="left:120px"><div class="ph"><img alt=""></div><div class="nm"><b>01</b>현장 안전거리 확인</div></div>
+  <div class="cd" style="left:580px"><div class="ph"><img alt=""></div><div class="nm"><b>02</b>주민 대피장소 찾기</div></div>
+  <div class="cd" style="left:1040px"><div class="ph"><img alt=""></div><div class="nm"><b>03</b>주민대피 문자생성기</div></div>
+  <div class="cd" style="left:1500px"><div class="ph"><img alt=""></div><div class="nm"><b>04</b>방제 물품·장비 찾기</div></div>
+  <svg viewBox="0 0 1920 1000">
+    <defs><marker id="hd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#E7A23D"/></marker></defs>
+    <!-- 01 → 02 · 02 → 03 은 위로, 01 → 03 은 아래로 둥글게 -->
+    <path id="a12" d="M 400 318 Q 530 200 660 318" fill="none" stroke="#E7A23D" stroke-width="7" stroke-linecap="round" pathLength="1" marker-end="url(#hd)"/>
+    <path id="a23" d="M 860 318 Q 990 200 1120 318" fill="none" stroke="#E7A23D" stroke-width="7" stroke-linecap="round" pathLength="1" marker-end="url(#hd)"/>
+    <path id="a13" d="M 300 650 Q 760 860 1220 650" fill="none" stroke="#E7A23D" stroke-width="7" stroke-linecap="round" pathLength="1" marker-end="url(#hd)"/>
+  </svg>
+  <div class="bub" id="b12" style="left:530px;top:226px">사고지점·물질</div>
+  <div class="bub" id="b23" style="left:990px;top:226px">대피장소</div>
+  <div class="bub" id="b13" style="left:760px;top:790px">사고지점·물질</div>
+  <div class="btn1" id="btn1">버튼 한 번에 그대로 넘어갑니다</div>
+</div>
+<div id="acc" class="abs">
+  <div class="tag">가상 상황 · 실제 사고가 아닙니다</div>
+  <div class="h"><span class="dot"><u></u><u></u><i></i></span><span>화학사고 발생</span></div>
+  <div class="ln" id="acc1"></div>
+  <div class="ln" id="acc2"></div>
+</div>
+<script>
+function $(s) { return document.querySelector(s); }
+var 배율 = 1, 폰w = 470, 폰h = 964;
+var 줄임 = 10, 줄임길이 = 0.7;
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+function 쉬움(x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); }
+function 둘다(x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function 사이(t, a, d) { return clamp((t - a) / d); }
+function lerp(a, b, x) { return a + (b - a) * x; }
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+window.준비 = function (o) {
+  배율 = 폰w / o.폭;
+  줄임 = o.줄임;
+  $('#qri').src = o.qr;
+  $('#heroi').src = o.배경;
+  var a = o.사고;
+  $('#acc1').innerHTML = '<b>' + esc(a.시각) + '</b>&nbsp;&nbsp;' + esc(a.곳);
+  $('#acc2').innerHTML = esc(a.사업장) + ' 사업장 · <b>' + esc(a.물질) + ' 누출</b>';
+  var 다 = [$('#qri').decode().catch(function () {}), $('#heroi').decode().catch(function () {}), document.fonts.ready];
+  [].forEach.call(document.querySelectorAll('#link .cd img'), function (im, i) {
+    im.src = o.카드[i];
+    다.push(im.decode().catch(function () {}));
+  });
+  return Promise.all(다);
+};
+
+window.장면 = function (s) {
+  var t = s.t;
+  var 연결중 = s.연결 ? s.연결.a : 0;
+  var 맺음 = s.끝 || 0;
+
+  // ── 가상 사고 카드 — 처음엔 가운데 크게(바탕이 붉게 맥박), 서비스가 열리면 왼쪽 위로. 연결·맺음에서는 물러남 ──
+  var acc = $('#acc');
+  var 작게 = 둘다(사이(t, 줄임, 줄임길이));
+  var 크기 = { tf: [40, 26], hf: [124, 56], lf: [62, 40], pv: [34, 18], ph: [48, 28], dot: [58, 30], gap: [22, 10] };
+  function 크기주기(x) { Object.keys(크기).forEach(function (k) { acc.style.setProperty('--' + k, lerp(크기[k][0], 크기[k][1], x) + 'px'); }); }
+  크기주기(1);
+  var 작은높이 = acc.offsetHeight;
+  크기주기(작게);
+  var 큰left = (1920 - acc.offsetWidth) / 2, 큰top = 540 - acc.offsetHeight / 2 - 20;
+  acc.style.transform = 'translate(' + lerp(큰left, 120, 작게) + 'px,' + lerp(큰top, 36, 작게) + 'px)';
+  acc.style.opacity = Math.min(쉬움(t / 0.25 + 0.4), 1 - Math.max(연결중, 맺음));
+  var 카드아래 = 36 + 작은높이;
+  $('#lbl').style.top = (카드아래 + 30) + 'px';
+  $('#cap').style.top = (카드아래 + 78) + 'px';
+  var 주기 = t < 줄임 ? 0.95 : 2.2;
+  [].forEach.call(acc.querySelectorAll('.dot u'), function (u, j) {
+    var p = (t - 0.3 - j * 주기 / 2) / 주기;
+    p = p < 0 ? -1 : p - Math.floor(p);
+    u.style.opacity = p < 0 ? 0 : 0.85 * (1 - p);
+    u.style.transform = 'scale(' + (1 + 1.4 * p) + ')';
+  });
+  // 머리띠 사진 — 처음부터 보이고(첫 장면이 비어 보이지 않게) 천천히 다가감. 카드가 줄어들면 물러남
+  $('#hero').style.opacity = 0.9 * (1 - 쉬움(사이(t, 줄임, 0.9)));
+  $('#heroi').style.transform = 'scale(' + (1.04 + 0.06 * clamp(t / (줄임 + 1))) + ')';
+  var 맥 = 0.55 + 0.45 * Math.cos(2 * Math.PI * (t - 0.3) / 1.15);
+  var 꺼짐 = 줄임 + 0.4;
+  $('#alarm').style.opacity = 쉬움(사이(t, 0.1, 0.4)) * (t < 꺼짐 ? 0.35 + 0.65 * 맥 : 0.10 * (1 - 쉬움(사이(t, 꺼짐, 1.5))));
+
+  // 카드가 커져 있는 동안 나머지는 물러나 있음 — 카드가 거의 다 줄어든 뒤 돌아옴
+  var 바깥 = 쉬움(사이(t, 줄임 + 줄임길이 - 0.2, 0.35)) * (1 - 연결중);
+
+  // ── 자막 ──
+  var cap = $('#cap');
+  cap.textContent = s.자막;
+  cap.className = 'abs' + (s.자막끝 ? ' end' : '') + (s.한줄 ? ' one' : '');
+  var 자막a = s.자막끝 ? 맺음 : s.자막보임 * 바깥;
+  cap.style.opacity = 자막a;
+  cap.style.transform = 'translateY(' + (24 * (1 - (s.자막끝 ? 맺음 : s.자막보임))) + 'px)';
+  if (s.자막끝) cap.style.top = '230px';
+  $('#svc').style.top = (230 + cap.offsetHeight + 26) + 'px';
+  $('#svc').style.opacity = s.자막끝 ? 쉬움((맺음 - 0.3) / 0.7) : 0;
+  $('#lbl').textContent = s.이름표;
+  $('#lbl').style.opacity = s.이름표 ? s.자막보임 * 바깥 : 0;
+  var 덧 = $('#sub');
+  덧.textContent = s.덧글;
+  덧.style.visibility = s.덧글 ? 'visible' : 'hidden';
+  덧.style.opacity = 쉬움((s.자막보임 - 0.4) / 0.6) * 바깥;
+  덧.style.top = (cap.offsetTop + cap.offsetHeight + 22) + 'px';
+
+  // ── QR — 접속 장면과 마무리 ──
+  var qr = $('#qr');
+  qr.style.opacity = Math.max(s.QR * 바깥, 맺음);
+  qr.style.top = s.자막끝 ? '560px' : '640px';
+  $('#url').style.top = s.자막끝 ? '690px' : '760px';
+  $('#url').style.opacity = Math.max(s.QR * 바깥, 맺음);
+  $('#url small').style.display = s.자막끝 ? 'none' : '';   // 마무리에서는 바로 위에 서비스 이름이 크게 있음
+
+  // ── 휴대전화 ──
+  var scr = $('#scr');
+  if (s.폰 && scr.getAttribute('src') !== s.폰) scr.setAttribute('src', s.폰);
+  var 폰 = s.폰 ? Math.max(바깥, 맺음) : 0;
+  $('#phone').style.opacity = 폰;
+  $('#phone').style.transform = 'translateY(' + (30 * (1 - 폰)) + 'px)';
+  $('#taps').innerHTML = s.누름.map(function (m) {
+    var k = 1 + 2.2 * m.a;
+    return '<div class="tap" style="left:' + (m.x * 배율) + 'px;top:' + (m.y * 배율) + 'px;transform:scale(' + k + ');opacity:' + (1 - m.a) + '"></div>';
+  }).join('');
+  $('#back').style.opacity = s.처음으로 ? 1 : 0;
+
+  // ── 진행 표시 — 지금 도구는 주황, 지난 도구는 ✓ ──
+  $('#rail').style.opacity = s.진행보임 * 바깥;
+  [].forEach.call(document.querySelectorAll('#rail .it'), function (it, i) {
+    var n = i + 1;
+    it.className = 'it' + (n === s.단계 ? ' on' : n < s.단계 ? ' done' : '');
+    it.querySelector('.n').textContent = n < s.단계 ? '✓' : '0' + n;
+  });
+
+  // ── 돋보기 ──
+  var lens = $('#lens'), mk = $('#mark'), lt = $('#ltap');
+  if (s.돋 && s.폰) {
+    var z = s.돋, 여 = 6;
+    var x0 = Math.max(0, z.x - 여), y0 = Math.max(0, z.y - 여), w = z.w + 여 * 2, h = z.h + 여 * 2;
+    var 아래 = s.덧글 ? 덧.offsetTop + 덧.offsetHeight : cap.offsetTop + cap.offsetHeight;
+    var 위 = 아래 + 40;
+    var k = z.크게 ? Math.min(2.7, 900 / w, (1000 - 위) / h) : Math.min(2.4, 900 / w, (995 - 위) / h);
+    lens.style.top = 위 + 'px';
+    lens.style.width = (w * k) + 'px'; lens.style.height = (h * k) + 'px';
+    var li = $('#lensi');
+    if (li.getAttribute('src') !== s.폰) li.setAttribute('src', s.폰);
+    li.style.width = (폰w / 배율 * k) + 'px'; li.style.height = (폰h / 배율 * k) + 'px';
+    li.style.left = (-x0 * k) + 'px'; li.style.top = (-y0 * k) + 'px';
+    lens.style.opacity = z.a * 바깥;
+    lens.style.transform = 'translateY(' + (20 * (1 - z.a)) + 'px)';
+    mk.style.left = (x0 * 배율) + 'px'; mk.style.top = (y0 * 배율) + 'px';
+    mk.style.width = (w * 배율) + 'px'; mk.style.height = (h * 배율) + 'px';
+    mk.style.opacity = z.a;
+    var 안 = s.누름.filter(function (m) { return m.x >= x0 && m.x <= x0 + w && m.y >= y0 && m.y <= y0 + h; })[0];
+    if (안) {
+      lt.style.left = ((안.x - x0) * k) + 'px'; lt.style.top = ((안.y - y0) * k) + 'px';
+      lt.style.transform = 'scale(' + (1 + 3.4 * 안.a) + ')'; lt.style.opacity = 1 - 안.a;
+    } else lt.style.opacity = 0;
+  } else { lens.style.opacity = 0; mk.style.opacity = 0; lt.style.opacity = 0; }
+
+  // ── 도구끼리 이어지는 그림 ──
+  var L = $('#link');
+  if (s.연결) {
+    var c = s.연결;
+    L.style.opacity = c.a;
+    [].forEach.call(L.querySelectorAll('.cd'), function (cd, i) {
+      cd.style.opacity = c.카드[i];
+      cd.style.transform = 'translateY(' + (30 * (1 - c.카드[i])) + 'px)';
+    });
+    [['#a12', '#b12', 0], ['#a13', '#b13', 1], ['#a23', '#b23', 2]].forEach(function (x) {
+      var p = c.화살[x[2]];
+      var 길 = $(x[0]);
+      길.style.strokeDasharray = '1 1';
+      길.style.strokeDashoffset = String(1 - p);
+      길.style.opacity = p > 0.001 ? 1 : 0;
+      // 화살촉은 선이 다 그어진 뒤에 — 촉은 길 끝에 붙어 있어 선보다 먼저 떠 보였습니다
+      if (p > 0.97) 길.setAttribute('marker-end', 'url(#hd)'); else 길.removeAttribute('marker-end');
+      $(x[1]).style.opacity = 쉬움((p - 0.5) / 0.5);
+    });
+    $('#btn1').style.opacity = c.단추;
+    $('#btn1').style.transform = 'translate(-50%,-50%) scale(' + (0.92 + 0.08 * c.단추) + ')';
+  } else L.style.opacity = 0;
+
+  var 다 = [];
+  if (scr.getAttribute('src')) 다.push(scr.decode().catch(function () {}));
+  if (s.돋 && $('#lensi').getAttribute('src')) 다.push($('#lensi').decode().catch(function () {}));
+  return Promise.all(다);
+};
+</script>
+</body>
+</html>
