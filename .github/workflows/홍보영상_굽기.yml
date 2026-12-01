@@ -1,0 +1,183 @@
+# ═══════════════════════════════════════════════════════════════
+#  홍보영상(2분 · 지자체 공무원용) 굽기 — 사람 목소리에 가까운 나레이션 · 배경지도까지
+#
+#  ── 왜 필요한가 ───────────────────────────────────────────
+#  2026-12-01 사용자 — "앞으로 지자체 공무원을 만날 때마다 홍보를 위해서 영상을 만드는 거야 …
+#  영상 길이는 2분 정도 … 나레이션이 지금은 너무 기계음의 느낌이 있어서, 사람 목소리 같은 나레이션".
+#  개발 자리는 배경지도 타일 서버와 음성 모델 저장소로 못 나가(CLAUDE.md 6절) 러너에서 굽습니다.
+#
+#  ── 두 단계로 나눈 까닭 (공모전영상_굽기.yml 과 같음) ─────────────────
+#  ① narrate — Qwen3-TTS(한국어 화자 Sohee · Apache-2.0)로 나레이션을 만들고 받아쓰기로 대조합니다.
+#     **바깥 저장소의 코드·모델을 받아 돌리는 단계라 읽기 권한만** 줍니다. 넘기는 것은 음성 파일과
+#     기록(json)뿐입니다.
+#  ② bake — 받은 음성만 들고 휴대전화 화면 녹화 · 음악 · 섞기를 하고 결과를 이 가지에 커밋합니다
+#     (쓰기 권한은 이 단계에만). 바깥 코드는 돌리지 않습니다.
+#     영상 스크립트(build/make_promo_video.mjs)가 아직 없으면 나레이션만 만들고 끝납니다(목소리 시험).
+#
+#  ── 화면은 지금 배포된 서비스로 ─────────────────────────────
+#  배포 가지(hsgoit)의 커밋 8e9468e — 결선 영상 3판과 같은 판입니다(카드 차례 01 안전거리 → 02 대피장소 →
+#  03 문자 → 04 방제 · 방제 화면의 「비상연락망 ▶ 안전원 상황실」 줄).
+# ═══════════════════════════════════════════════════════════════
+name: 홍보영상 굽기
+
+on:
+  push:
+    branches: [claude/affectionate-mendel-gvdnjk]
+    paths:
+      - build/make_promo_video.mjs
+      - build/영상_홍보무대.html
+      - build/make_promo_music.py
+      - build/make_promo_narration.py
+      - build/홍보영상_대본.json
+      - .github/workflows/홍보영상_굽기.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-video
+  cancel-in-progress: true
+
+env:
+  SITE_COMMIT: 8e9468edb7253365dab12c765c693c843be88796
+
+jobs:
+  # ⚠ 잡 id 는 영문·숫자·_·- 만 됩니다
+  narrate:
+    name: 나레이션 만들기 (Qwen3-TTS · Sohee)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 음성 모델 · 받아쓰기 모델 설치
+        run: |
+          python -m pip install --upgrade pip wheel
+          # CPU 판 torch 를 먼저 — 그냥 두면 GPU 판(수 GB)을 받습니다
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install qwen-tts faster-whisper soundfile "huggingface_hub[hf_xet]"
+          pip list 2>/dev/null | grep -Ei "^(qwen|torch|transformers|faster|ctranslate|huggingface)" || true
+          nproc; free -g
+
+      - name: 대본을 음성으로
+        env:
+          NARR_TRIES: "2"
+        run: |
+          set -o pipefail
+          python build/make_promo_narration.py 둘다 2>&1 | tee .narr-홍보기록.txt
+
+      - name: 음성 넘기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 홍보나레이션
+          include-hidden-files: true
+          path: |
+            .narr/홍보/
+            .narr/홍보견본/
+            .narr-홍보기록.txt
+
+  bake:
+    name: 휴대전화 화면 녹화하고 mp4 굽기
+    needs: narrate
+    # ⚠ ubuntu-latest 를 쓰지 마세요 — Playwright 1.56.1 이 26.04 를 몰라 크로미움 설치에서 멈춥니다
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    permissions:
+      contents: write      # 구운 영상을 커밋하기 위해서만 씁니다
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 영상 스크립트가 있는지
+        id: has
+        run: |
+          if [ -f build/make_promo_video.mjs ] && [ -f build/영상_홍보무대.html ]; then echo "ok=1" >> "$GITHUB_OUTPUT";
+          else echo "영상 스크립트가 아직 없습니다 — 목소리 시험만 하고 끝납니다"; echo "ok=0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 나레이션 받기
+        if: steps.has.outputs.ok == '1'
+        uses: actions/download-artifact@v4
+        with:
+          name: 홍보나레이션
+          path: .
+
+      - name: 배포된 서비스를 꺼내기
+        if: steps.has.outputs.ok == '1'
+        run: |
+          git fetch --no-tags --depth=1 origin "$SITE_COMMIT"
+          git worktree add --detach .narr/배포판 FETCH_HEAD
+          grep -q rk-emg-tel .narr/배포판/res/app.js && echo "방제 화면 상황실 줄 있음"
+          grep -q "초동대응 현장 지원 서비스" .narr/배포판/index.html && echo "최종본 첫 화면 확인"
+          ls .narr/홍보/길이.json && ls .narr/홍보/*.wav | wc -l
+
+      - name: 배경지도 타일이 받아지는지 확인
+        if: steps.has.outputs.ok == '1'
+        run: |
+          R=$(curl -sS -o /tmp/tile.png -w '%{http_code} %{size_download}바이트 %{content_type}' \
+              --max-time 25 "https://tile.openstreetmap.org/12/3510/1720.png" 2>&1 || echo "받지 못함")
+          echo "OpenStreetMap → $R (200 · image/png 이면 영상에 도로·건물이 나옵니다)"
+
+      - uses: actions/setup-node@v4
+        if: steps.has.outputs.ok == '1'
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        if: steps.has.outputs.ok == '1'
+        with:
+          python-version: "3.12"
+
+      - name: 크로미움 · 한글 글꼴 · ffmpeg · 음악용 numpy 준비
+        if: steps.has.outputs.ok == '1'
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg flac
+          python -m pip install numpy
+
+      - name: 녹화하고 엮기
+        if: steps.has.outputs.ok == '1'
+        env:
+          FFPRESET: medium
+          PYTHON: python
+        run: |
+          set -o pipefail
+          node build/make_promo_video.mjs 둘다 --사이트 .narr/배포판 2>&1 | tee 홍보영상기록.txt
+
+      - name: 결과 올려 두기 (내려받기용)
+        if: always() && steps.has.outputs.ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 홍보영상
+          path: |
+            docs/홍보영상_2분.mp4
+            docs/홍보영상_2분_첫장.png
+            source/녹화/홍보_원본.json
+            홍보영상기록.txt
+
+      - name: 저장소에 넣기
+        if: steps.has.outputs.ok == '1'
+        run: |
+          git worktree remove --force .narr/배포판 || true
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/홍보영상_2분.mp4 docs/홍보영상_2분_첫장.png source/녹화/홍보_원본.mp4 source/녹화/홍보_원본.json source/녹화/홍보_나레이션
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없습니다 — 커밋하지 않습니다."
+            exit 0
+          fi
+          git commit -m "홍보영상(2분)을 배경지도·나레이션·음악까지 넣어 구웠습니다 [skip ci]
+
+          개발 자리는 타일 서버·음성 모델 저장소가 막혀 있어(CLAUDE.md 6절) 인터넷이 되는 액션
+          러너에서 build/make_promo_video.mjs 를 돌려 휴대전화 화면을 녹화하고, Qwen3-TTS(Sohee)
+          나레이션·자막·음악을 얹었습니다."
+          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
