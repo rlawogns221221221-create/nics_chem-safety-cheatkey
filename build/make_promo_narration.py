@@ -38,6 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 대본 = json.loads((ROOT / "build" / "홍보영상_대본.json").read_text(encoding="utf-8"))
 목소리 = 대본["_목소리"]
 OUT = ROOT / ".narr" / "홍보"
+저장방 = ROOT / "source" / "녹화" / "홍보_나레이션"     # 앞 굽기에서 커밋해 둔 나레이션(flac) — 바뀌지 않은 줄은 다시 씀
 견본방 = ROOT / ".narr" / "홍보견본"
 시도 = int(os.environ.get("NARR_TRIES", "2"))
 
@@ -166,12 +167,39 @@ def 읽히기(m, 글, 말투, seed):
     return np.asarray(x, dtype=np.float32).reshape(-1), int(sr)
 
 
-def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"]):
+def 옛나레이션():
+    """앞 굽기의 나레이션 — 글·말투·모델·화자가 같은 줄은 다시 만들지 않고 그대로 씁니다. CPU 로 한 줄에 25~90초라
+    한두 줄만 고친 날 열네 줄을 다 다시 만들면 20분이 넘습니다(2026-12-01 · 끝의 연결 두 줄만 바꾼 날).
+    예전 기록에는 말투가 없어 그때는 같은 것으로 봅니다(그 굽기까지 말투를 바꾼 적이 없음)."""
+    if os.environ.get("NARR_REUSE", "1") != "1":
+        return {}
+    try:
+        기 = json.loads((저장방 / "기록.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if 기.get("모델") != 목소리["모델"] or 기.get("화자") != 목소리["화자"]:
+        return {}
+    return {r["k"]: r for r in 기.get("줄", []) if (저장방 / f"{r['k']}.flac").exists()}
+
+
+def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"], 옛=None):
     방.mkdir(parents=True, exist_ok=True)
     기록, 길이 = [], {}
+    옛 = 옛 or {}
     for l, 말투 in 줄들:
         글 = l["글"]
         음절 = len(re.findall(r"[가-힣]", 글))
+        r = 옛.get(이름(l, 말투))
+        if r and r.get("글") == 글 and r.get("말투", 말투) == 말투:
+            import soundfile as sf
+            x, sr = sf.read(str(저장방 / f"{r['k']}.flac"), dtype="float32", always_2d=False)
+            if x.ndim > 1:
+                x = x.mean(axis=1)
+            쓰기(방 / f"{이름(l, 말투)}.wav", x, sr)
+            길이[이름(l, 말투)] = round(len(x) / sr, 3)
+            기록.append({**r, "말투": 말투, "초": 길이[이름(l, 말투)], "다시씀": True})
+            print(f"  {이름(l, 말투):<12} 그대로 씀(앞 굽기 · {길이[이름(l, 말투)]:5.2f}초)")
+            continue
         후보 = []
         for s in range(시도):
             t0 = time.time()
@@ -204,7 +232,7 @@ def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"]):
         길이[이름(l, 말투)] = round(고른["초"], 3)
         기록.append({"k": 이름(l, 말투), "글": 글, "초": round(고른["초"], 3), "음절": 음절,
                      "빠르기": round(빠르기, 2), "cer": None if 고른["cer"] is None else round(고른["cer"], 3),
-                     "받아쓰기": 고른["적음"], "높이Hz": round(f0, 1), "높낮이폭Hz": round(폭, 1),
+                     "받아쓰기": 고른["적음"], "높이Hz": round(f0, 1), "높낮이폭Hz": round(폭, 1), "말투": 말투,
                      "만드는데초": round(sum(c["든"] for c in 후보), 1), "문제": 문제})
     return 길이, 기록
 
@@ -238,7 +266,7 @@ def main():
 
     if 모드 in ("만들기", "둘다"):
         줄들 = [(l, l.get("말투", 목소리["말투"])) for l in 대본["줄"]]
-        길이, 기록 = 만들기(m, w, OUT, 줄들)
+        길이, 기록 = 만들기(m, w, OUT, 줄들, 옛=옛나레이션())
         (OUT / "길이.json").write_text(json.dumps(길이, ensure_ascii=False, indent=1), encoding="utf-8")
         (OUT / "기록.json").write_text(json.dumps({
             "모델": 목소리["모델"], "화자": 목소리["화자"], "줄": 기록}, ensure_ascii=False, indent=1), encoding="utf-8")
