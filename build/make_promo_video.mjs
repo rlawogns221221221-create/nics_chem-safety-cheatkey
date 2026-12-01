@@ -405,9 +405,12 @@ async function 녹화() {
   표시('안전이어', { 자리: await 자리('#sfNext') });
   await 잠깐(3600);
   await 누르기('#goMap', { 뒤: 200, 표: '이어누름1' });
-  await 넘어감(/\/map\//);
+  /* 'load'(지도 타일·사진까지)를 기다리지 않습니다 — 넘겨받았다는 안내는 문서가 읽히자마자 떠서 5초 뒤 사라지므로,
+     load 를 기다리면 돋보기를 띄울 때 이미 1초밖에 안 남았습니다(2026-12-01 굽기에서 빈 지도를 비춤). */
+  await 앱().waitForURL(/\/map\//, { timeout: 20000, waitUntil: 'domcontentloaded' });
   표시('이어대피');
-  await 잠깐(700);
+  await 앱().locator('#mToast:not([hidden])').waitFor({ timeout: 5000 }).catch(() => {});
+  await 잠깐(150);
   const 받음 = (await 앱().locator('#mToast:not([hidden])').innerText().catch(() => '')).replace(/\s+/g, ' ');
   if (!/현장 안전거리 확인에서 정한 사고지점/.test(받음)) 문제.push('이어 가기 ① — 02 에 넘겨받았다는 안내가 안 보임: ' + 받음);
   if ((await 앱().locator('#mMat').inputValue().catch(() => '')) !== '암모니아') 문제.push('이어 가기 ① — 물질이 넘어오지 않음');
@@ -418,10 +421,13 @@ async function 녹화() {
     const t = document.querySelector('#mToast').getBoundingClientRect();
     return Math.max(0, t.bottom - (innerHeight - 84));
   });
-  if (내림 > 0) { await 앱().evaluate((d) => scrollBy({ top: d, behavior: 'smooth' }), 내림); await 잠깐(700); }
+  if (내림 > 0) { await 앱().evaluate((d) => scrollBy({ top: d, behavior: 'smooth' }), 내림); await 잠깐(550); }
   표시('이어대피받음', { 자리: await 자리('#mToast') });
-  await 타일기다리기(2500);
-  await 잠깐(4800);
+  /* 이 안내는 5초 뒤 저절로 사라집니다(map/app.js 의 toast) — 사라진 때를 적어 두어 돋보기가 빈 지도를 비추지 않게 */
+  for (let i = 0; i < 80 && await 앱().locator('#mToast:not([hidden])').count(); i++) await 잠깐(100);
+  표시('이어대피안내끝');
+  await 타일기다리기(1500);
+  await 잠깐(2600);
   표시('이어대피끝');
 
   /* ③ 02 주민 대피장소 찾기 — 첫 화면으로 돌아가 카드부터(넘겨받지 않고 사고지점을 다시 찾음) */
@@ -752,8 +758,10 @@ async function 엮기() {
   const 다음누름 = (rt) => { const m = 기록.누름.find((x) => x.t > rt + 0.02); return m ? m.t : Infinity; };
   const 돋목록 = [['안전판정', 0.1, 4.2, true], ['대피고름', 0.05, 3.6], ['문자문안', 0.05, 4.2],
     ['방제목록', 0.1, 4.5, true], ['방제세부', 0.3, 3.4],
-    ['안전이어', 0.2, 3.2], ['이어대피받음', 0.1, 4.2], ['대피이어', 0.2, 2.4], ['이어문자받음', 0.1, 4.2, true]];
-  const 돋보기 = 돋목록.map(([k, 덧, 최대, 크게]) => {
+    ['안전이어', 0.2, 3.2], ['이어대피받음', 0.1, 4.2, false, '이어대피안내끝'], ['대피이어', 0.2, 2.4],
+    ['이어문자받음', 0.1, 4.2, true]];
+  // 다섯째 값 — 그 표시 전에 끝냄(저절로 사라지는 안내처럼 화면에서 먼저 없어지는 것)
+  const 돋보기 = 돋목록.map(([k, 덧, 최대, 크게, 끝표]) => {
     const 시작 = 영상시각(r(k, 덧));
     const z = 때(k).자리;
     if (시작 == null || !z) { console.warn('돋보기 빠짐: ' + k); return null; }
@@ -769,6 +777,10 @@ async function 엮기() {
       return b.s + b.d;
     })();
     끝 = Math.min(끝, 박끝 - 0.1);
+    if (끝표 && 기록.표.some((x) => x.k === 끝표)) {
+      const 끝때 = 영상시각(r(끝표));
+      if (끝때 != null && 끝때 > 시작) 끝 = Math.min(끝, 끝때 - 0.15);
+    }
     return { s: 시작, d: Math.max(0.6, Math.min(최대, 끝 - 0.05 - 시작)), z: { ...z, 크게: !!크게 } };
   }).filter(Boolean);
   console.log('돋보기', 돋보기.map((z) => `${z.s.toFixed(1)}초부터 ${z.d.toFixed(1)}초`).join(' · '));
