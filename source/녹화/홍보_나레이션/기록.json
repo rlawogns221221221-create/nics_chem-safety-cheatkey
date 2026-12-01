@@ -15,7 +15,9 @@
    "만드는데초": 100.8,
    "문제": [
     "빠르기 4.4음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a calm but serious news-style narrator describing an emergency. Slightly tense, steady pacing, clear pronunciation.",
+   "다시씀": true
   },
   {
    "k": "여는2",
@@ -28,7 +30,9 @@
    "높이Hz": 222.2,
    "높낮이폭Hz": 123.4,
    "만드는데초": 25.4,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a calm but serious narrator asking a thoughtful question. Natural rising intonation at the end.",
+   "다시씀": true
   },
   {
    "k": "접속",
@@ -41,7 +45,9 @@
    "높이Hz": 252.6,
    "높낮이폭Hz": 113.1,
    "만드는데초": 41.4,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "안전1",
@@ -56,7 +62,9 @@
    "만드는데초": 43.9,
    "문제": [
     "빠르기 3.5음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "안전2",
@@ -69,7 +77,9 @@
    "높이Hz": 240.0,
    "높낮이폭Hz": 145.1,
    "만드는데초": 42.2,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "안전3",
@@ -82,7 +92,9 @@
    "높이Hz": 230.8,
    "높낮이폭Hz": 99.5,
    "만드는데초": 57.4,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "대피1",
@@ -97,7 +109,9 @@
    "만드는데초": 40.3,
    "문제": [
     "빠르기 4.3음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "대피2",
@@ -110,7 +124,9 @@
    "높이Hz": 237.6,
    "높낮이폭Hz": 135.5,
    "만드는데초": 37.5,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "문자1",
@@ -125,7 +141,9 @@
    "만드는데초": 43.9,
    "문제": [
     "빠르기 4.4음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "문자2",
@@ -138,7 +156,9 @@
    "높이Hz": 220.2,
    "높낮이폭Hz": 78.5,
    "만드는데초": 87.1,
-   "문제": []
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "방제1",
@@ -153,7 +173,9 @@
    "만드는데초": 58.9,
    "문제": [
     "빠르기 4.2음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
   },
   {
    "k": "방제2",
@@ -166,19 +188,36 @@
    "높이Hz": 250.0,
    "높낮이폭Hz": 171.4,
    "만드는데초": 82.2,
+   "문제": [],
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "다시씀": true
+  },
+  {
+   "k": "연결1",
+   "글": "네 가지 도구는 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질이, 버튼 한 번에 대피장소 찾기로 넘어가고,",
+   "초": 9.96,
+   "음절": 48,
+   "빠르기": 4.82,
+   "cer": 0.021,
+   "받아쓰기": "애가지, 도구는 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질이 버튼 한 번에 대피장소 찾기로 넘어가고",
+   "높이Hz": 224.3,
+   "높낮이폭Hz": 117.2,
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "만드는데초": 56.1,
    "문제": []
   },
   {
-   "k": "연결",
-   "글": "네 가지 도구는 따로 써도 되고, 이어서 써도 됩니다. 안전거리에서 정한 사고지점과 물질은 대피장소 찾기와 문자생성기로, 고른 대피장소는 문자생성기로, 버튼 한 번에 그대로 넘어갑니다.",
-   "초": 16.66,
-   "음절": 75,
-   "빠르기": 4.5,
-   "cer": 0.04,
-   "받아쓰기": "애가지 도구는 따로 써도 되고 이어서 써도 됩니다. 안정거리에서 정한 사고지점과 물질은 대피장소 찾기와 문자 생성기로 고론대피장소는 문자 생성기로 버튼 한 번에 그대로 넘어갑니다.",
-   "높이Hz": 242.4,
-   "높낮이폭Hz": 132.0,
-   "만드는데초": 96.6,
+   "k": "연결2",
+   "글": "고른 대피장소는 문자생성기에 그대로 채워집니다.",
+   "초": 3.72,
+   "음절": 21,
+   "빠르기": 5.65,
+   "cer": 0.0,
+   "받아쓰기": "고른 대피 장소는 문자 생성기에 그대로 채워집니다.",
+   "높이Hz": 263.7,
+   "높낮이폭Hz": 168.6,
+   "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
+   "만드는데초": 43.8,
    "문제": []
   },
   {
@@ -194,7 +233,9 @@
    "만드는데초": 52.4,
    "문제": [
     "빠르기 3.8음절/초"
-   ]
+   ],
+   "말투": "Speak in Korean as a warm, confident narrator closing a public-service promotional video. Slightly slower, reassuring tone.",
+   "다시씀": true
   }
  ]
 }
