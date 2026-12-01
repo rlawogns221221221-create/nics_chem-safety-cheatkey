@@ -62,13 +62,14 @@ jobs:
           python -m pip install --upgrade pip wheel
           # CPU 판 torch 를 먼저 — 그냥 두면 GPU 판(수 GB)을 받습니다
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install qwen-tts faster-whisper soundfile "huggingface_hub[hf_xet]"
+          pip install "qwen-tts==0.1.1" faster-whisper soundfile "huggingface_hub[hf_xet]"
           pip list 2>/dev/null | grep -Ei "^(qwen|torch|transformers|faster|ctranslate|huggingface)" || true
           nproc; free -g
 
       - name: 대본을 음성으로
         env:
           NARR_TRIES: "2"
+          PYTHONUNBUFFERED: "1"   # 줄마다 걸린 시각이 기록에 바로 찍히게
         run: |
           set -o pipefail
           python build/make_promo_narration.py 둘다 2>&1 | tee .narr-홍보기록.txt

@@ -120,10 +120,14 @@ def 받아쓰기준비():
     return WhisperModel(os.environ.get("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
 
 
-def 받아쓰기(w, path):
+def 받아쓰기(w, x, sr):
+    """받아쓰기 — 파일 대신 소리 배열(16kHz)을 넘깁니다. 파일로 넘기면 faster-whisper 가 PyAV 로 읽는데,
+    러너에 깔린 PyAV 판과 맞지 않아 멈췄습니다(2026-12-01 첫 실행 · open() 의 metadata_errors)."""
     if w is None:
         return None
-    segs, _ = w.transcribe(str(path), language="ko", beam_size=5, vad_filter=False)
+    n = int(len(x) * 16000 / sr)
+    x16 = np.interp(np.arange(n) * sr / 16000, np.arange(len(x)), x).astype(np.float32)
+    segs, _ = w.transcribe(x16, language="ko", beam_size=5, vad_filter=False)
     return "".join(s.text for s in segs).strip()
 
 
@@ -176,7 +180,7 @@ def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"]):
             x = 다듬기(x, sr)
             p = 방 / f"{이름(l, 말투)}_시도{s}.wav"
             쓰기(p, x, sr)
-            적음 = 받아쓰기(w, p)
+            적음 = 받아쓰기(w, x, sr)
             cer = 편집거리(맞춤글(글), 맞춤글(적음)) / max(1, len(맞춤글(글))) if 적음 is not None else None
             초 = len(x) / sr
             후보.append({"p": p, "x": x, "sr": sr, "cer": cer, "초": 초, "든": 든, "적음": 적음})
