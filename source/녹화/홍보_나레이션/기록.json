@@ -194,16 +194,16 @@
   },
   {
    "k": "연결1",
-   "글": "네 가지 도구는 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질이, 버튼 한 번에 대피장소 찾기로 넘어가고,",
-   "초": 9.96,
-   "음절": 48,
-   "빠르기": 4.82,
-   "cer": 0.021,
-   "받아쓰기": "애가지, 도구는 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질이 버튼 한 번에 대피장소 찾기로 넘어가고",
-   "높이Hz": 224.3,
-   "높낮이폭Hz": 117.2,
+   "글": "그리고 도구들은 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질이, 버튼 한 번에 대피장소 찾기로 넘어가고,",
+   "초": 9.7,
+   "음절": 49,
+   "빠르기": 5.05,
+   "cer": 0.02,
+   "받아쓰기": "그리고 도구들은 이어서 쓸 수도 있습니다. 안전거리에서 정한 사고지점과 물질에 버튼 한 번에 대피장소 찾기로 넘어가고",
+   "높이Hz": 228.6,
+   "높낮이폭Hz": 92.7,
    "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
-   "만드는데초": 56.1,
+   "만드는데초": 56.8,
    "문제": []
   },
   {
@@ -218,7 +218,8 @@
    "높낮이폭Hz": 168.6,
    "말투": "Speak in Korean as a warm, calm and trustworthy narrator of a public-service promotional video. Natural conversational pacing, clear pronunciation, gentle emphasis on key words. Not robotic, not exaggerated.",
    "만드는데초": 43.8,
-   "문제": []
+   "문제": [],
+   "다시씀": true
   },
   {
    "k": "맺음",
