@@ -1,0 +1,13 @@
+{
+  "_설명": "10초 서비스 소개 영상 나레이션 대본(2026-12-08 사용자 — \"우리의 서비스를 설명해 주는 10초짜리 영상 … 나레이션 있고, 무엇을 할 수 있는 각 도구가 있다 라는 설명\"). build/make_promo_narration.py 가 --대본 으로 이 파일을 받아 음성을 만들고, build/make_promo10_video.mjs 가 받아쓰기의 낱말 시각에 맞춰 도구 화면을 넘깁니다. 10초 안에 들어가야 해서 도구 이름은 짧게 부르고, 화면에 정식 이름과 한 줄 설명을 적습니다. 2분 영상과 같은 목소리(Sohee)입니다.",
+  "_목소리": {
+    "모델": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "화자": "Sohee",
+    "언어": "Korean",
+    "말투": "Speak in Korean as a warm, confident and lively narrator of a short public-service promotional video. Clear pronunciation, natural brisk pacing, not robotic, not exaggerated."
+  },
+  "줄": [
+    { "k": "이름", "글": "화학사고 초동대응 현장 지원 서비스." },
+    { "k": "본문", "글": "안전거리, 대피장소, 재난문자, 방제물품까지, 휴대전화 하나로." }
+  ]
+}

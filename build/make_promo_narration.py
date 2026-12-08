@@ -35,10 +35,20 @@ import wave
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-대본 = json.loads((ROOT / "build" / "홍보영상_대본.json").read_text(encoding="utf-8"))
+
+
+def _인자(이름, 기본):
+    """--대본 · --방 · --저장방 — 2분 영상이 기본값이고, 10초 소개 영상(2026-12-08)도 같은 스크립트로 만듭니다."""
+    if 이름 in sys.argv:
+        i = sys.argv.index(이름)
+        return sys.argv[i + 1]
+    return 기본
+
+
+대본 = json.loads((ROOT / _인자("--대본", "build/홍보영상_대본.json")).read_text(encoding="utf-8"))
 목소리 = 대본["_목소리"]
-OUT = ROOT / ".narr" / "홍보"
-저장방 = ROOT / "source" / "녹화" / "홍보_나레이션"     # 앞 굽기에서 커밋해 둔 나레이션(flac) — 바뀌지 않은 줄은 다시 씀
+OUT = ROOT / _인자("--방", ".narr/홍보")
+저장방 = ROOT / _인자("--저장방", "source/녹화/홍보_나레이션")   # 앞 굽기에서 커밋해 둔 나레이션(flac) — 바뀌지 않은 줄은 다시 씀
 견본방 = ROOT / ".narr" / "홍보견본"
 시도 = int(os.environ.get("NARR_TRIES", "2"))
 
@@ -123,13 +133,16 @@ def 받아쓰기준비():
 
 def 받아쓰기(w, x, sr):
     """받아쓰기 — 파일 대신 소리 배열(16kHz)을 넘깁니다. 파일로 넘기면 faster-whisper 가 PyAV 로 읽는데,
-    러너에 깔린 PyAV 판과 맞지 않아 멈췄습니다(2026-12-01 첫 실행 · open() 의 metadata_errors)."""
+    러너에 깔린 PyAV 판과 맞지 않아 멈췄습니다(2026-12-01 첫 실행 · open() 의 metadata_errors).
+    돌려주는 것 — (받아 적은 글, 낱말마다 [시작·끝] 초). 낱말 시각은 10초 영상이 낱말에 맞춰 화면을 넘길 때 씁니다."""
     if w is None:
-        return None
+        return None, []
     n = int(len(x) * 16000 / sr)
     x16 = np.interp(np.arange(n) * sr / 16000, np.arange(len(x)), x).astype(np.float32)
-    segs, _ = w.transcribe(x16, language="ko", beam_size=5, vad_filter=False)
-    return "".join(s.text for s in segs).strip()
+    segs, _ = w.transcribe(x16, language="ko", beam_size=5, vad_filter=False, word_timestamps=True)
+    segs = list(segs)
+    낱말 = [{"w": d.word.strip(), "s": round(d.start, 3), "e": round(d.end, 3)} for g in segs for d in (g.words or [])]
+    return "".join(g.text for g in segs).strip(), 낱말
 
 
 def 모델준비():
@@ -208,10 +221,10 @@ def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"], 옛=None):
             x = 다듬기(x, sr)
             p = 방 / f"{이름(l, 말투)}_시도{s}.wav"
             쓰기(p, x, sr)
-            적음 = 받아쓰기(w, x, sr)
+            적음, 낱말 = 받아쓰기(w, x, sr)
             cer = 편집거리(맞춤글(글), 맞춤글(적음)) / max(1, len(맞춤글(글))) if 적음 is not None else None
             초 = len(x) / sr
-            후보.append({"p": p, "x": x, "sr": sr, "cer": cer, "초": 초, "든": 든, "적음": 적음})
+            후보.append({"p": p, "x": x, "sr": sr, "cer": cer, "초": 초, "든": 든, "적음": 적음, "낱말": 낱말})
             print(f"  {이름(l, 말투):<12} 시도{s} · {초:5.2f}초 · {음절 / 초:4.1f}음절/초 · CER "
                   f"{'-' if cer is None else f'{cer:.3f}'} · 만드는 데 {든:5.1f}초 · {적음 or ''}")
             if cer is not None and cer <= 0.04:
@@ -232,7 +245,7 @@ def 만들기(m, w, 방, 줄들, 이름=lambda l, 말: l["k"], 옛=None):
         길이[이름(l, 말투)] = round(고른["초"], 3)
         기록.append({"k": 이름(l, 말투), "글": 글, "초": round(고른["초"], 3), "음절": 음절,
                      "빠르기": round(빠르기, 2), "cer": None if 고른["cer"] is None else round(고른["cer"], 3),
-                     "받아쓰기": 고른["적음"], "높이Hz": round(f0, 1), "높낮이폭Hz": round(폭, 1), "말투": 말투,
+                     "받아쓰기": 고른["적음"], "낱말": 고른["낱말"], "높이Hz": round(f0, 1), "높낮이폭Hz": round(폭, 1), "말투": 말투,
                      "만드는데초": round(sum(c["든"] for c in 후보), 1), "문제": 문제})
     return 길이, 기록
 
