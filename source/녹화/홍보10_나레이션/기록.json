@@ -1,0 +1,93 @@
+{
+ "모델": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "화자": "Sohee",
+ "줄": [
+  {
+   "k": "이름",
+   "글": "화학사고 초동대응 현장 지원 서비스.",
+   "초": 2.44,
+   "음절": 15,
+   "빠르기": 6.15,
+   "cer": 0.0,
+   "받아쓰기": "화학사고 초동대응 현장 지원 서비스",
+   "낱말": [
+    {
+     "w": "화학사고",
+     "s": 0.0,
+     "e": 0.6
+    },
+    {
+     "w": "초동대응",
+     "s": 0.6,
+     "e": 1.18
+    },
+    {
+     "w": "현장",
+     "s": 1.18,
+     "e": 1.56
+    },
+    {
+     "w": "지원",
+     "s": 1.56,
+     "e": 1.82
+    },
+    {
+     "w": "서비스",
+     "s": 1.82,
+     "e": 2.38
+    }
+   ],
+   "높이Hz": 263.7,
+   "높낮이폭Hz": 187.9,
+   "말투": "Speak in Korean as a warm, confident and lively narrator of a short public-service promotional video. Clear pronunciation, natural brisk pacing, not robotic, not exaggerated.",
+   "만드는데초": 14.2,
+   "문제": []
+  },
+  {
+   "k": "본문",
+   "글": "안전거리, 대피장소, 재난문자, 방제물품까지, 휴대전화 하나로.",
+   "초": 5.08,
+   "음절": 25,
+   "빠르기": 4.92,
+   "cer": 0.04,
+   "받아쓰기": "안전거리, 대피장소, 재난문자, 방재물품까지 휴대전화 하나로",
+   "낱말": [
+    {
+     "w": "안전거리,",
+     "s": 0.0,
+     "e": 0.7
+    },
+    {
+     "w": "대피장소,",
+     "s": 0.86,
+     "e": 1.52
+    },
+    {
+     "w": "재난문자,",
+     "s": 1.7,
+     "e": 2.38
+    },
+    {
+     "w": "방재물품까지",
+     "s": 2.62,
+     "e": 3.52
+    },
+    {
+     "w": "휴대전화",
+     "s": 3.52,
+     "e": 4.64
+    },
+    {
+     "w": "하나로",
+     "s": 4.64,
+     "e": 5.0
+    }
+   ],
+   "높이Hz": 240.0,
+   "높낮이폭Hz": 76.1,
+   "말투": "Speak in Korean as a warm, confident and lively narrator of a short public-service promotional video. Clear pronunciation, natural brisk pacing, not robotic, not exaggerated.",
+   "만드는데초": 28.2,
+   "문제": []
+  }
+ ]
+}
