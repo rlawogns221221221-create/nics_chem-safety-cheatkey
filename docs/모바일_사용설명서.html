@@ -17,8 +17,9 @@
       설명서 업데이트" — 에 따라 쪽 차례 · 서비스 이름(「화학사고 초동대응 현장 지원 서비스」) ·
       사진을 지금 화면으로 바꿨습니다. 사진 파일 이름(1x 방제 · 2x 대피 · 3x 문자 · 4x 안전)은
       예전 차례의 이름표 그대로입니다 — 공모전 묶음 스크립트가 그 이름으로 가져갑니다.
-    · 첫 장은 QR 두 개뿐입니다 — 서비스 접속 · 만족도 조사(2026-10-27 사용자).
-      나머지는 그 뒤에 그대로 둡니다("방금 만든 사용 설명서는 너무 마음에 들어").
+    · 첫 장은 표지 + 서비스 접속 QR 하나뿐입니다. 처음(2026-10-27)에는 만족도 조사 QR 도
+      나란히 있었는데 2026-12-16 사용자가 뺐습니다("QR코드 만족도 조사는 제외시켜줘" — 조사가
+      끝남). 나머지는 그 뒤에 그대로 둡니다("방금 만든 사용 설명서는 너무 마음에 들어").
     · 현장 안전거리 확인 쪽을 2026-11-10 더했습니다 — 같은 꼴(사진 여섯 장 · 한 줄 설명)입니다.
       그때는 맨 뒤(6쪽)였고 지금은 카드 차례대로 3쪽입니다.
 -->
@@ -54,9 +55,8 @@ figcaption i{flex:none;display:grid;place-items:center;width:5.6mm;height:5.6mm;
   border-radius:50%;background:#ff3b30;color:#fff;font-style:normal;font-size:3.3mm;
   margin-top:-.2mm}
 
-/* 첫 장 — 표지. 위쪽 파란 띠에 제목, 아래에 QR 두 개(2026-10-27 사용자 —
-   "사용설명서의 첫 장이라는 느낌이 나도록"). 만족도 조사 카드는 붉은 테두리로
-   접속 카드(파랑)와 한눈에 갈립니다. */
+/* 첫 장 — 표지. 위쪽 파란 띠에 제목, 아래에 접속 QR(2026-10-27 사용자 —
+   "사용설명서의 첫 장이라는 느낌이 나도록"). */
 .qrs{padding:0;display:flex;flex-direction:column}
 .cv{background:#256ef4;color:#fff;padding:34mm 16mm 16mm}
 /* 서비스 이름은 크게 — 6mm 로 두었더니 "우리 서비스의 이름인데 너무 작다"
@@ -64,15 +64,13 @@ figcaption i{flex:none;display:grid;place-items:center;width:5.6mm;height:5.6mm;
 .cv p{margin:0;font-size:11mm;font-weight:700;letter-spacing:-.04em;line-height:1.25}
 .cv h1{margin:4mm 0 0;font-size:17mm;font-weight:700;letter-spacing:-.05em;line-height:1.15}
 .qb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 12mm 6mm}
-.two{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm}
-.qc{border:.8mm solid #d6dbe1;border-radius:6mm;padding:9mm 6mm 8mm;text-align:center}
-.qc h2{margin:0 0 7mm;font-size:8.4mm;font-weight:700;letter-spacing:-.03em}
-.qc img{display:block;width:72mm;height:72mm;margin:0 auto}
-.qc p{margin:6mm 0 0;font-size:4.2mm;color:#464c53;letter-spacing:.01em}
+/* QR 하나 — 가운데에 크게(만족도 조사 QR 을 뺀 자리만큼 키움 · 2026-12-16) */
+.qc{width:112mm;margin:0 auto;border:.8mm solid #d6dbe1;border-radius:6mm;padding:10mm 8mm 9mm;text-align:center}
+.qc h2{margin:0 0 7mm;font-size:9mm;font-weight:700;letter-spacing:-.03em}
+.qc img{display:block;width:88mm;height:88mm;margin:0 auto}
+.qc p{margin:6mm 0 0;font-size:4.8mm;color:#464c53;letter-spacing:.01em}
 .qc.go{border-color:#256ef4}
 .qc.go h2{color:#256ef4}
-.qc.ask{border-color:#e0352b}
-.qc.ask h2{color:#e0352b}
 .qrs .how{margin:12mm 0 0;text-align:center;font-size:5mm;font-weight:700}
 
 /* 2쪽 — 제목 · 첫 화면 사진(가운데) · 차례. 홈 화면에 추가 안내는 걷어냈습니다
@@ -91,24 +89,17 @@ figcaption i{flex:none;display:grid;place-items:center;width:5.6mm;height:5.6mm;
 </head>
 <body>
 
-<!-- ── 1쪽 · QR 두 개 ──────────────────────────────────────── -->
+<!-- ── 1쪽 · 표지 · 서비스 접속 QR ─────────────────────────────── -->
 <section class="page qrs">
   <div class="cv">
     <p>화학사고 초동대응 현장 지원 서비스</p>
     <h1>사용 설명서</h1>
   </div>
   <div class="qb">
-    <div class="two">
-      <div class="qc go">
-        <h2>서비스 접속</h2>
-        <img src="QR/QR_접속.svg" alt="서비스 접속 QR 코드">
-        <p>chem-safety-kr.pages.dev</p>
-      </div>
-      <div class="qc ask">
-        <h2>만족도 조사</h2>
-        <img src="QR/QR_만족도조사.svg" alt="만족도 조사 QR 코드">
-        <p>naver.me/FaeWaurT</p>
-      </div>
+    <div class="qc go">
+      <h2>서비스 접속</h2>
+      <img src="QR/QR_접속.svg" alt="서비스 접속 QR 코드">
+      <p>chem-safety-kr.pages.dev</p>
     </div>
     <p class="how">휴대전화 카메라로 비추세요</p>
   </div>
