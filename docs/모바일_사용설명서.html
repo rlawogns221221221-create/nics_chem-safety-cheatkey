@@ -85,6 +85,18 @@ figcaption i{flex:none;display:grid;place-items:center;width:5.6mm;height:5.6mm;
   border-bottom:.3mm solid #d6dbe1;font-size:4.8mm;font-weight:700}
 .toc li b{color:#256ef4;width:9mm}
 .toc li span{margin-left:auto;color:#8a949e;font-weight:400;font-size:4mm}
+
+/* 마지막 쪽 아래 — 문의·오류 연락처(2026-12-16 사용자 — "문의 사항이나 에러 같은 건
+   여기에다 연락하면 된다는 정보도"). 사진 줄이 끝나는 자리(258mm)와 쪽 아래 여백 사이
+   29mm 에 앉도록 쪽 아래에 붙입니다 — 사진 줄 높이에 따라 위로 밀려 올라가지 않게. */
+.ask{position:absolute;left:12mm;right:12mm;bottom:10mm;display:flex;align-items:center;
+  gap:6mm;padding:4.5mm 6mm;border:.6mm solid #256ef4;border-radius:4mm;background:#f2f7ff}
+.ask h3{flex:none;margin:0;font-size:5mm;font-weight:700;color:#256ef4;letter-spacing:-.03em;
+  line-height:1.3}
+.ask .who{margin:0;font-size:4.2mm;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.ask .how{margin:1mm 0 0;font-size:4.2mm;line-height:1.4;letter-spacing:-.01em}
+.ask .how span{color:#6d7882;margin-right:1.5mm}
+.ask .how b{margin-right:5mm}
 </style>
 </head>
 <body>
@@ -197,6 +209,13 @@ figcaption i{flex:none;display:grid;place-items:center;width:5.6mm;height:5.6mm;
     <figure><div class="shot"><img src="모바일설명서/16-세부창.png" alt=""></div>
       <figcaption><i>6</i>번호를 누르면 바로 전화됩니다</figcaption></figure>
   </div>
+  <aside class="ask">
+    <h3>문의·오류<br>연락처</h3>
+    <div>
+      <p class="who">화학물질안전원 사고대응총괄과 김재훈 전문위원</p>
+      <p class="how"><span>전화</span><b>043-830-4166</b><span>메일</span>kjh221@korea.kr</p>
+    </div>
+  </aside>
 </section>
 
 </body>
